@@ -1,7 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { add } from "../src/math.js";
+import { add, multiply } from "../src/math.js";
 
 test("add suma dos números", () => {
   assert.equal(add(2, 3), 5);
+});
+
+test("multiply multiplica dos números", () => {
+  assert.equal(multiply(2, 3), 6);
+});
+
+test("multiply con cero y negativos", () => {
+  assert.equal(multiply(5, 0), 0);
+  assert.equal(multiply(-2, 3), -6);
+  assert.equal(multiply(-2, -3), 6);
 });

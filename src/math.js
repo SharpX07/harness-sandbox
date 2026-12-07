@@ -2,3 +2,8 @@
 export function add(a, b) {
   return a + b;
 }
+
+/** Multiplica dos números. */
+export function multiply(a, b) {
+  return a * b;
+}
