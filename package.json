@@ -1,0 +1,8 @@
+{
+  "name": "harness-sandbox",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Repo de pruebas del harness agéntico de Paseo.",
+  "scripts": { "test": "node --test" }
+}
