@@ -12,3 +12,8 @@ export function multiply(a, b) {
 export function subtract(a, b) {
   return a - b;
 }
+
+/** Devuelve el mayor de dos números. */
+export function max(a, b) {
+  return a > b ? a : b;
+}
