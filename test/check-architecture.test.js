@@ -93,6 +93,31 @@ test("resuelve x, x.js, x.mjs y x/index.js", () => {
   assert.deepEqual(checkArchitecture(dir), []);
 });
 
+test("imports compactos (sin espacios) se detectan", () => {
+  const dir = fixture({
+    "src/a.js": 'import{b}from"./b.js";\n',
+    "src/b.js": "import {a}from './a.js';\nexport{a}from'./a.js';\nexport*from\"./a.js\";\n",
+    "src/c.js": 'import{h}from"../test/h.js";\n',
+    "test/h.js": "",
+  });
+  const v = checkArchitecture(dir);
+  assert.deepEqual(v.map((x) => x.rule).sort(), ["ciclo", "src-importa-test"]);
+  assert.deepEqual(v.find((x) => x.rule === "ciclo").cycle, ["src/a.js", "src/b.js", "src/a.js"]);
+  assert.deepEqual(v.find((x) => x.rule === "src-importa-test"), {
+    rule: "src-importa-test",
+    from: "src/c.js",
+    to: "test/h.js",
+  });
+});
+
+test("imports con espacios siguen detectándose", () => {
+  const dir = fixture({
+    "src/a.js": 'import x from "./b.js";\nimport "./b.js";\n',
+    "src/b.js": 'import y from "./a.js";\n',
+  });
+  assert.equal(checkArchitecture(dir).filter((x) => x.rule === "ciclo").length, 1);
+});
+
 test("CLI: exit 0 en limpio", () => {
   const dir = fixture({ "src/a.js": "export const a = 1;\n" });
   const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: "utf8" });

@@ -24,6 +24,12 @@
  *   - No entiende alias de paths (tsconfig paths, import maps, package "imports") ni TypeScript.
  *   - Los regex literals que contengan comillas o `//` pueden confundir el quitado de comentarios.
  *   - Solo analiza archivos .js/.mjs/.cjs bajo src/.
+ *   - Solo se analizan specifiers relativos (los que empiezan por "."). Los absolutos
+ *     (`/x`), `node:*` y los paquetes se ignoran.
+ *   - Ciclos: el checker falla si existe al menos un ciclo, pero NO garantiza listarlos
+ *     todos. Solo reporta los ciclos que el DFS encuentra como back edge; p. ej. con
+ *     a→b→c→a y además a→c, reporta a→b→c→a pero no a→c→a. Además deduplica por conjunto
+ *     de nodos, así que ciclos distintos sobre los mismos nodos se reportan una sola vez.
  *
  * Solo módulos node:*; cero dependencias.
  */
@@ -72,7 +78,7 @@ function stripComments(s) {
 }
 
 const PATTERNS = [
-  /\b(?:import|export)\s[^;'"`]*?\sfrom\s*["']([^"']+)["']/g, // import x from / export * from
+  /\b(?:import|export)\b[^;'"`]*?\bfrom\s*["']([^"']+)["']/g, // import x from / export * from (también compacto: import{a}from"x")
   /\bimport\s*["']([^"']+)["']/g, // import "x"
   /\bimport\s*\(\s*["']([^"']+)["']\s*\)/g, // import("x") literal
   /\brequire\s*\(\s*["']([^"']+)["']\s*\)/g, // require("x")
