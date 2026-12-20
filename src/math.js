@@ -17,3 +17,8 @@ export function subtract(a, b) {
 export function max(a, b) {
   return a > b ? a : b;
 }
+
+/** Devuelve el valor absoluto de un número. */
+export function abs(n) {
+  return n < 0 ? -n : n;
+}
