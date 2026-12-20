@@ -17,3 +17,8 @@ export function subtract(a, b) {
 export function max(a, b) {
   return a > b ? a : b;
 }
+
+/** Devuelve el menor de dos números. */
+export function min(a, b) {
+  return a < b ? a : b;
+}
