@@ -79,7 +79,14 @@ test("import en comentario → []", () => {
 test("import relativo inexistente → sin-resolver", () => {
   const dir = fixture({ "src/a.js": 'import { q } from "./falta.js";\n' });
   assert.deepEqual(checkArchitecture(dir), [
-    { rule: "sin-resolver", from: "src/a.js", to: "./falta.js" },
+    { rule: "sin-resolver", from: "src/a.js", to: "src/falta.js" },
+  ]);
+});
+
+test("import inexistente bajo test/ → src-importa-test", () => {
+  const dir = fixture({ "src/a.js": 'import "../test/nope.js";\n' });
+  assert.deepEqual(checkArchitecture(dir), [
+    { rule: "src-importa-test", from: "src/a.js", to: "test/nope.js" },
   ]);
 });
 
@@ -122,7 +129,7 @@ test("CLI: exit 0 en limpio", () => {
   const dir = fixture({ "src/a.js": "export const a = 1;\n" });
   const r = spawnSync(process.execPath, [SCRIPT, dir], { encoding: "utf8" });
   assert.equal(r.status, 0);
-  assert.match(r.stdout, /OK/);
+  assert.match(r.stdout, /Arquitectura OK: 0 violaciones en 1 archivos de src\//);
 });
 
 test("CLI: exit 1 con violación", () => {
