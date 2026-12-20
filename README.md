@@ -11,3 +11,20 @@ npm test
 ```
 
 Ejecuta `node --test`, el test runner nativo de Node, sobre los tests de `test/`.
+
+## Reglas de arquitectura
+
+`npm test` verifica dos reglas sobre `src/` mediante `test/architecture.test.js`:
+
+1. `src/` no importa nada de `test/`.
+2. No hay ciclos de imports entre los módulos de `src/`.
+
+Además se reporta como violación un import relativo de `src/` que no resuelve.
+
+Para correr el checker solo:
+
+```sh
+node scripts/check-architecture.mjs
+```
+
+Sale con código 1 y una línea por violación en stderr (`[regla] archivo → import`) si hay alguna. Los límites conocidos (detección por regex, no por parser) están documentados en el [encabezado del script](scripts/check-architecture.mjs).
