@@ -15,9 +15,10 @@
  * Uso CLI: node scripts/check-architecture.mjs [root]
  *   root por defecto = carpeta padre de scripts/. Exit 1 con una línea por violación
  *   en stderr; exit 0 con resumen en stdout.
- * Campo `to` de cada violación: en `sin-resolver` es el specifier tal cual (p. ej.
- * "./falta.js"), porque no hay archivo al que resolver; en las demás reglas es una ruta
- * relativa a root.
+ * Campo `to` de cada violación: siempre una ruta relativa a root con "/". En
+ * `sin-resolver` es la ruta que tendría el import (p. ej. "./falta.js" desde src/a.js →
+ * "src/falta.js"). Un import sin resolver cuya ruta cae bajo test/ se reporta como
+ * `src-importa-test`.
  * API: import { checkArchitecture } from "./check-architecture.mjs" (función pura).
  *
  * Límites conocidos (regex, NO un parser):
@@ -102,12 +103,15 @@ function resolveSpec(from, spec) {
 }
 
 /**
- * Note: in `sin-resolver`, `to` is the specifier as written (e.g. "./falta.js"), since
- * there is no file to resolve to. In the other rules `to` is a path relative to root.
+ * `to` is always a path relative to root (for `sin-resolver`, the path the import would have).
  * @param {string} root
  * @returns {Array<{rule: "src-importa-test"|"ciclo"|"sin-resolver", from: string, to: string, cycle?: string[]}>}
  */
 export function checkArchitecture(root) {
+  return analyze(root).violations;
+}
+
+function analyze(root) {
   root = resolve(root);
   const SRC = join(root, "src");
   const TEST = join(root, "test");
@@ -122,7 +126,12 @@ export function checkArchitecture(root) {
       if (!spec.startsWith(".")) continue; // node:*, paquetes
       const target = resolveSpec(file, spec);
       if (!target) {
-        violations.push({ rule: "sin-resolver", from: rel(file), to: spec });
+        const missing = resolve(dirname(file), spec);
+        violations.push({
+          rule: inDir(missing, TEST) ? "src-importa-test" : "sin-resolver",
+          from: rel(file),
+          to: rel(missing),
+        });
         continue;
       }
       if (inDir(target, TEST)) {
@@ -156,7 +165,7 @@ export function checkArchitecture(root) {
   };
   for (const n of graph.keys()) if (!state.get(n)) dfs(n);
 
-  return violations;
+  return { violations, srcFiles: graph.size };
 }
 
 function formatViolation(v) {
@@ -174,10 +183,10 @@ function isEntryPoint() {
 
 if (isEntryPoint()) {
   const root = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
-  const violations = checkArchitecture(root);
+  const { violations, srcFiles } = analyze(root);
   if (violations.length) {
     console.error(violations.map(formatViolation).join("\n"));
     process.exit(1);
   }
-  console.log("Arquitectura OK: 0 violaciones");
+  console.log(`Arquitectura OK: 0 violaciones en ${srcFiles} archivos de src/`);
 }
