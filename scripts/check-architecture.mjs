@@ -15,11 +15,15 @@
  * Uso CLI: node scripts/check-architecture.mjs [root]
  *   root por defecto = carpeta padre de scripts/. Exit 1 con una línea por violación
  *   en stderr; exit 0 con resumen en stdout.
+ * Campo `to` de cada violación: en `sin-resolver` es el specifier tal cual (p. ej.
+ * "./falta.js"), porque no hay archivo al que resolver; en las demás reglas es una ruta
+ * relativa a root.
  * API: import { checkArchitecture } from "./check-architecture.mjs" (función pura).
  *
  * Límites conocidos (regex, NO un parser):
- *   - Falso positivo: un `import … from "./x"` escrito dentro de un template literal
- *     (o de un string multilínea) se cuenta como import real.
+ *   - Falso positivo: cualquier string literal con texto de import cuenta como import
+ *     real: un template literal, un string multilínea o incluso un string de una línea
+ *     como 'import "./x"'.
  *   - Falso negativo: `import(variable)` / `require(variable)` no se detectan.
  *   - No entiende alias de paths (tsconfig paths, import maps, package "imports") ni TypeScript.
  *   - Los regex literals que contengan comillas o `//` pueden confundir el quitado de comentarios.
@@ -33,7 +37,7 @@
  *
  * Solo módulos node:*; cero dependencias.
  */
-import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, existsSync, statSync, realpathSync } from "node:fs";
 import { join, dirname, resolve, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -98,6 +102,8 @@ function resolveSpec(from, spec) {
 }
 
 /**
+ * Note: in `sin-resolver`, `to` is the specifier as written (e.g. "./falta.js"), since
+ * there is no file to resolve to. In the other rules `to` is a path relative to root.
  * @param {string} root
  * @returns {Array<{rule: "src-importa-test"|"ciclo"|"sin-resolver", from: string, to: string, cycle?: string[]}>}
  */
@@ -157,7 +163,16 @@ function formatViolation(v) {
   return v.rule === "ciclo" ? `[ciclo] ${v.cycle.join(" → ")}` : `[${v.rule}] ${v.from} → ${v.to}`;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+function isEntryPoint() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isEntryPoint()) {
   const root = resolve(process.argv[2] ?? join(dirname(fileURLToPath(import.meta.url)), ".."));
   const violations = checkArchitecture(root);
   if (violations.length) {

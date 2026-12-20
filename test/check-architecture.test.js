@@ -135,6 +135,24 @@ test("CLI: exit 1 con violación", () => {
   assert.match(r.stderr, /\[src-importa-test\] src\/a\.js → test\/h\.js/);
 });
 
+test("CLI: exit 1 al ejecutarse por un symlink", (t) => {
+  const dir = fixture({
+    "src/a.js": 'import "../test/h.js";\n',
+    "test/h.js": "",
+  });
+  const linkDir = fixture({});
+  const link = path.join(linkDir, "check-link.mjs");
+  try {
+    fs.symlinkSync(SCRIPT, link);
+  } catch (e) {
+    t.skip(`no se pueden crear symlinks: ${e.code}`);
+    return;
+  }
+  const r = spawnSync(process.execPath, [link, dir], { encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /\[src-importa-test\]/);
+});
+
 test("raíz real del repo → []", () => {
   assert.deepEqual(checkArchitecture(REPO_ROOT), []);
 });
