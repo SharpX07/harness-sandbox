@@ -22,3 +22,8 @@ export function max(a, b) {
 export function abs(n) {
   return n < 0 ? -n : n;
 }
+
+/** Devuelve el cubo de un número. */
+export function cube(n) {
+  return n * n * n;
+}
