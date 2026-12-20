@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { abs, add, clamp, divide, max, multiply, subtract } from "../src/math.js";
+import { abs, add, clamp, divide, max, min, multiply, subtract } from "../src/math.js";
 
 test("add suma dos números", () => {
   assert.equal(add(2, 3), 5);
@@ -33,6 +33,13 @@ test("abs devuelve el valor absoluto", () => {
   assert.equal(abs(5), 5);
   assert.equal(abs(-5), 5);
   assert.equal(abs(0), 0);
+});
+
+test("min devuelve el menor de dos números", () => {
+  assert.equal(min(2, 3), 2);
+  assert.equal(min(3, 2), 2);
+  assert.equal(min(-2, -3), -3);
+  assert.equal(min(4, 4), 4);
 });
 
 test("clamp devuelve x dentro, debajo y encima del rango", () => {

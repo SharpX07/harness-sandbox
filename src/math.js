@@ -23,6 +23,11 @@ export function abs(n) {
   return n < 0 ? -n : n;
 }
 
+/** Devuelve el menor de dos números. */
+export function min(a, b) {
+  return a < b ? a : b;
+}
+
 /** Limita x al rango [lo, hi]; lanza RangeError si lo > hi. */
 export function clamp(x, lo, hi) {
   if (lo > hi) {
