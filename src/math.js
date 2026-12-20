@@ -17,3 +17,24 @@ export function subtract(a, b) {
 export function max(a, b) {
   return a > b ? a : b;
 }
+
+/** Devuelve el menor de dos números. */
+export function min(a, b) {
+  return a < b ? a : b;
+}
+
+/** Limita x al rango [lo, hi]; lanza RangeError si lo > hi. */
+export function clamp(x, lo, hi) {
+  if (lo > hi) {
+    throw new RangeError("lo no puede ser mayor que hi");
+  }
+  return x < lo ? lo : x > hi ? hi : x;
+}
+
+/** Divide a entre b; lanza RangeError si b es cero. */
+export function divide(a, b) {
+  if (b === 0) {
+    throw new RangeError("división entre cero");
+  }
+  return a / b;
+}
