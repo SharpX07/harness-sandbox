@@ -18,6 +18,11 @@ export function max(a, b) {
   return a > b ? a : b;
 }
 
+/** Devuelve el valor absoluto de un número. */
+export function abs(n) {
+  return n < 0 ? -n : n;
+}
+
 /** Devuelve el menor de dos números. */
 export function min(a, b) {
   return a < b ? a : b;
